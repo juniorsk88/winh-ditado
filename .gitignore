@@ -7,3 +7,4 @@ AppDir/
 *.AppImage
 appimagetool
 *.spec.bak
+build-install.log

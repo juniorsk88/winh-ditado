@@ -19,6 +19,16 @@ if config.is_windows():
     WS_EX_NOACTIVATE = 0x08000000
     WS_EX_TOOLWINDOW = 0x00000080
     WS_EX_LAYERED = 0x00080000
+    user32.GetParent.argtypes = [ctypes.c_void_p]
+    user32.GetParent.restype = ctypes.c_void_p
+    user32.GetForegroundWindow.restype = ctypes.c_void_p
+    user32.MonitorFromWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+    user32.MonitorFromWindow.restype = ctypes.c_void_p
+    user32.GetMonitorInfoW.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    user32.GetWindowLongW.argtypes = [ctypes.c_void_p, ctypes.c_int]
+    user32.SetWindowLongW.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_long]
+    user32.SetWindowPos.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int,
+                                  ctypes.c_int, ctypes.c_int, ctypes.c_uint]
 else:
     user32 = None
 
@@ -249,8 +259,31 @@ def _place(window: tk.Toplevel) -> None:
     height = window.winfo_reqheight()
     x = window.winfo_screenwidth() - width - 48
     y = window.winfo_screenheight() - height - 72
-    window.geometry(f"{width}x{height}+{x}+{y}")
+    if user32 is not None:
+        from ctypes import wintypes
+
+        class MonitorInfo(ctypes.Structure):
+            _fields_ = [("size", wintypes.DWORD), ("monitor", wintypes.RECT),
+                        ("work", wintypes.RECT), ("flags", wintypes.DWORD)]
+
+        monitor = user32.MonitorFromWindow(user32.GetForegroundWindow(), 2)
+        info = MonitorInfo()
+        info.size = ctypes.sizeof(info)
+        if monitor and user32.GetMonitorInfoW(monitor, ctypes.byref(info)):
+            x = info.work.right - width - 48
+            y = info.work.bottom - height - 24
+            x = max(info.work.left, x)
+            y = max(info.work.top, y)
+    if user32 is None:
+        window.geometry(f"{width}x{height}+{x}+{y}")
+    else:
+        window.geometry(f"{width}x{height}")
     window.update_idletasks()
+    if user32 is not None:
+        # Reassert above full-screen RDP without activating or stealing keyboard focus.
+        # Native coordinates support monitors left/above the primary screen.
+        user32.SetWindowPos(_top_level_handle(window), ctypes.c_void_p(-1), x, y, width, height,
+                            0x0010 | 0x0200)
 
 
 def _top_level_handle(window: tk.Misc) -> int:

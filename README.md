@@ -13,6 +13,27 @@ aplicativo em foco enquanto você fala.
    foco. Não precisa apertar o atalho de novo.
 3. Depois de 20 s de silêncio, o ditado se encerra sozinho.
 
+## Área de Trabalho Remota (Windows)
+
+Execute o Winh Ditado **no computador onde estão o teclado e o microfone**.
+Conecte à Área de Trabalho Remota, clique no campo de texto remoto e pressione
+`Win+H`. O áudio é reconhecido localmente e o texto Unicode é enviado para o
+campo em foco da conexão, sem depender de compartilhar a área de transferência
+ou redirecionar o microfone para o servidor.
+
+No Windows, `Win+H` é interceptado pelo programa enquanto ele estiver aberto,
+substituindo o ditado nativo. Ao sair do programa, o atalho nativo volta a valer.
+A pílula acompanha o monitor da janela em foco e permanece por cima da conexão,
+sem tomar o foco da digitação. O atalho é recapturado quando você muda de janela,
+inclusive ao ativar o cliente de RDP em tela cheia.
+
+Se um cliente remoto específico ainda capturar a combinação, configure a
+conexão em **Recursos Locais → Teclado → Aplicar combinações de teclas do
+Windows → Neste computador** (`keyboardhook:i:0` no arquivo `.rdp`).
+Mantenha o cliente remoto e o ditado no mesmo nível de permissão; o Windows
+bloqueia digitação de um processo comum em outro executado como administrador.
+Não há suporte à tela de bloqueio ou à área de trabalho segura do UAC.
+
 ## Configuração
 
 Rode o programa com `--settings` (ou abra de novo com ele já rodando) para

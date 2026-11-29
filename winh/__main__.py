@@ -13,7 +13,7 @@ from .app import App
 from .engine import WhisperEngine
 from . import platform_bind as platform
 
-VERSION = "1.0.0"
+VERSION = "1.0.3"
 
 
 def setup_logging(verbose: bool = False) -> logging.Logger:
